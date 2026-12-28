@@ -35,3 +35,21 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: so863001Ra/boutique-config
+          token: ${{ secrets.CONFIG_REPO_TOKEN }}
+          path: config
+
+      - name: Update image tag
+        working-directory: config
+        env:
+          TAG: ${{ steps.meta.outputs.version }}
+        run: |
+          sed -i "s/newTag: .*/newTag: ${TAG}/" dev/kustomization.yaml
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dev/kustomization.yaml
+          git diff --cached --quiet || git commit -m "Deploy frontend ${TAG}"
+          git push
